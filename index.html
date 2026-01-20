@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sant'Eligio Foggia - Digital Monograph</title>
+    <!-- Tailwind CSS per il design moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome per le icone (Home, Bars, Arrows) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Blocco dello scroll principale per avere colonne indipendenti */
+        body, html { 
+            height: 100%; 
+            margin: 0; 
+            overflow: hidden; 
+            background-color: #f8fafc;
+        }
+        
+        .app-height { 
+            height: calc(100vh - 64px); 
+        }
+
+        .scrollable-content { 
+            overflow-y: auto; 
+            height: 100%; 
+            scrollbar-width: thin;
+            scrollbar-color: #991b1b transparent;
+        }
+
+        /* Effetto pulsante attivo per coerenza con lo schema */
+        .btn-active {
+            background-color: #991b1b !important;
+            color: white !important;
+            border-color: #7f1d1d !important;
+            transform: translateY(2px);
+        }
+
+        /* Stile per le sezioni di testo */
+        .prose h3 {
+            color: #991b1b;
+            border-left: 4px solid #991b1b;
+            padding-left: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-900">
+
+    <!-- HEADER: Basato sullo schema (Home sx, Titolo Centro, Menu dx) -->
+    <header class="h-16 bg-red-900 text-white flex justify-between items-center px-6 shadow-md z-50 relative">
+        <button class="hover:text-red-200 transition-colors" title="Home">
+            <i class="fas fa-home text-2xl"></i>
+        </button>
+        <h1 class="text-sm md:text-lg font-bold tracking-widest uppercase text-center flex-1 mx-4">
+            Sant'Eligio: Palinsesto Urbano
+        </h1>
+        <button class="hover:text-red-200 transition-colors" title="Menu">
+            <i class="fas fa-bars text-2xl"></i>
+        </button>
+    </header>
+
+    <!-- CONTAINER PRINCIPALE -->
+    <main class="app-height flex flex-col md:flex-row">
+        
+        <!-- COLONNA SINISTRA: MULTIMEDIA (Fissa nel layout) -->
+        <section class="w-full md:w-1/2 p-4 md:p-8 flex flex-col bg-slate-50 border-r border-slate-200">
+            
+            <!-- Box Visualizzazione -->
+            <div id="display-frame" class="relative w-full aspect-video bg-slate-800 rounded-xl shadow-2xl overflow-hidden flex items-center justify-center group">
+                <!-- Overlay informativo iniziale -->
+                <div id="initial-overlay" class="absolute inset-0 z-10 bg-slate-900/80 flex flex-col items-center justify-center text-white p-6 text-center transition-opacity duration-500">
+                    <i class="fas fa-church text-5xl mb-4 text-red-400"></i>
+                    <h2 class="text-xl font-bold">Esplora la Monografia Digitale</h2>
+                    <p class="text-sm text-slate-300 mt-2">Usa i pulsanti in basso per navigare tra mappe, foto storiche e ricostruzioni</p>
+                </div>
+                
+                <!-- Immagine dinamica -->
+                <img id="main-image" src="" alt="Contenuto" class="hidden w-full h-full object-cover">
+                
+                <!-- Didascalia (Compare solo al click) -->
+                <div id="caption-bar" class="absolute bottom-0 left-0 w-full bg-black/70 text-white p-3 text-xs md:text-sm transform translate-y-full transition-transform duration-300">
+                    <!-- Il testo verrà inserito via JS -->
+                </div>
+            </div>
+
+            <!-- FRECCIA DI SCORRIMENTO (Come da schema grafico dell'utente) -->
+            <div class="flex justify-center my-6">
+                <div class="flex flex-col items-center animate-bounce text-red-900">
+                    <span class="text-[10px] font-bold uppercase mb-1">Seleziona</span>
+                    <i class="fas fa-chevron-down text-xl"></i>
+                </div>
+            </div>
+
+            <!-- GRIGLIA PULSANTI (IMM, MAP, VIDEO, 3D) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="handleMedia(this, 'imm')" class="nav-btn p-4 border-2 border-red-800 rounded-lg font-bold text-red-800 hover:bg-red-50 transition-all flex flex-col items-center gap-1">
+                    <i class="fas fa-images"></i> <span>IMM</span>
+                </button>
+                <button onclick="handleMedia(this, 'map')" class="nav-btn p-4 border-2 border-red-800 rounded-lg font-bold text-red-800 hover:bg-red-50 transition-all flex flex-col items-center gap-1">
+                    <i class="fas fa-map-marked-alt"></i> <span>MAP</span>
+                </button>
+                <button onclick="handleMedia(this, 'video')" class="nav-btn p-4 border-2 border-red-800 rounded-lg font-bold text-red-800 hover:bg-red-50 transition-all flex flex-col items-center gap-1">
+                    <i class="fas fa-play-circle"></i> <span>VIDEO</span>
+                </button>
+                <button onclick="handleMedia(this, '3d')" class="nav-btn p-4 border-2 border-red-800 rounded-lg font-bold text-red-800 hover:bg-red-50 transition-all flex flex-col items-center gap-1">
+                    <i class="fas fa-cube"></i> <span>3D</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- COLONNA DESTRA: TESTO RICERCA (Scorrevole) -->
+        <section class="w-full md:w-1/2 bg-white scrollable-content p-6 md:p-12">
+            <article class="prose prose-slate max-w-none">
+                <h2 class="text-4xl font-serif font-black text-slate-900 leading-tight">
+                    Complesso di <span class="text-red-800">Sant'Eligio</span>
+                </h2>
+                <div class="h-1 w-20 bg-red-800 my-6"></div>
+                
+                <p class="text-lg text-slate-600 leading-relaxed italic">
+                    "Foggia è un palinsesto interrotto, dove la memoria fisica è stata recisa dai bombardamenti del 1943."
+                </p>
+
+                <h3>1. Il Ruolo Strategico nella Transumanza</h3>
+                <p>
+                    La Chiesa di Sant'Eligio non è solo un luogo di culto, ma un nodo infrastrutturale. Situata all'incrocio dei <strong>Regi Tratturi</strong>, fungeva da <em>statio</em> spirituale per i pastori. La sua importanza economica è legata al titolo di Sant'Eligio, patrono di fabbri e maniscalchi, figure essenziali per la carovana della transumanza.
+                </p>
+
+                <h3>2. Welfare Ecclesiastico: Padre Silvestri</h3>
+                <p>
+                    Oltre la fede, il complesso era un centro di assistenza. Il <strong>Conservatorio del Buon Consiglio</strong>, voluto da Padre Antonio Silvestri (il "prete dei poveri"), offriva redenzione e protezione alle donne emarginate, creando un sistema di welfare che integrava architettura e carità.
+                </p>
+
+                <h3>3. Analisi Architettonica</h3>
+                <p>
+                    Sebbene l'edificio attuale sia frutto della ricostruzione del 1957, le fonti storiche (come la visita pastorale del 1872) ci parlano di un interno barocco ricco di grate di clausura e di un portale antico proveniente direttamente dalla Cattedrale, oggi purtroppo perduto.
+                </p>
+
+                <!-- Box Informativo di chiusura -->
+                <div class="mt-12 p-6 bg-red-50 border-l-4 border-red-800 text-sm">
+                    <strong>Nota Metodologica:</strong> Questa web app integra i dati della monografia storico-architettonica sul complesso di Sant'Eligio a Foggia per una fruizione interattiva del patrimonio urbano.
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- SCRIPT DI CONTROLLO -->
+    <script>
+        function handleMedia(element, type) {
+            const overlay = document.getElementById('initial-overlay');
+            const img = document.getElementById('main-image');
+            const caption = document.getElementById('caption-bar');
+            const captionText = document.getElementById('caption-bar');
+            
+            // Gestione Stato Pulsanti
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('btn-active'));
+            element.classList.add('btn-active');
+
+            // Nascondi overlay iniziale
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            img.classList.remove('hidden');
+            caption.classList.remove('translate-y-full');
+
+            // Cambio Contenuti (Basati sui dati della tua ricerca)
+            switch(type) {
+                case 'imm':
+                    img.src = "https://images.unsplash.com/photo-1548544149-4835e62ee5b3?auto=format&fit=crop&q=80&w=1000"; 
+                    caption.innerHTML = "<strong>Archivio Storico:</strong> Vista della Piazza prima del 1943. Si noti la stratificazione degli edifici adiacenti.";
+                    break;
+                case 'map':
+                    img.src = "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&q=80&w=1000";
+                    caption.innerHTML = "<strong>Mappa Regi Tratturi:</strong> Posizionamento della chiesa come landmark sulla via della transumanza.";
+                    break;
+                case 'video':
+                    img.src = "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=1000";
+                    caption.innerHTML = "<strong>Documentario:</strong> Le testimonianze dei bombardamenti e la ricostruzione del 1957.";
+                    break;
+                case '3d':
+                    img.src = "https://images.unsplash.com/photo-1503387762-592dea58ef21?auto=format&fit=crop&q=80&w=1000";
+                    caption.innerHTML = "<strong>Ricostruzione 3D:</strong> Visualizzazione delle grate di clausura del Conservatorio del Buon Consiglio.";
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
